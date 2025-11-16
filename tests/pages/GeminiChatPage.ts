@@ -1,6 +1,7 @@
 import { Locator, expect, Page, TestInfo } from '@playwright/test';
 import { selectors } from '../data/selectors';
 import { containsJapanese } from '../support/utils';
+import { ChatTimeouts } from '../data/testData';
 import { BasePage } from './BasePage';
 
 export class GeminiChatPage extends BasePage {
@@ -12,7 +13,7 @@ export class GeminiChatPage extends BasePage {
   async open() {
     await this.goto('/');
     await expect(this.page).toHaveTitle(/gemini/i);
-    await expect(this.page.locator('body')).toBeVisible();
+    await expect(this.page.locator(selectors.common.body)).toBeVisible();
     await this.log('Opened Gemini chat page');
   }
 
@@ -35,9 +36,9 @@ export class GeminiChatPage extends BasePage {
     // Try primary button
     const primaryButton = this.page.locator(selectors.chat.sendButton).first();
     const usedPrimary = await primaryButton
-      .waitFor({ state: 'visible', timeout: 5_000 })
+      .waitFor({ state: 'visible', timeout: ChatTimeouts.buttonVisible })
       .then(async () => {
-        await expect(primaryButton).toBeEnabled({ timeout: 5_000 });
+        await expect(primaryButton).toBeEnabled({ timeout: ChatTimeouts.buttonEnabled });
         await primaryButton.click({ force: true });
         return await this.waitForStreamingToStart();
       })
@@ -48,9 +49,9 @@ export class GeminiChatPage extends BasePage {
     }
 
     // Try fallback button
-    const fallbackButton = this.page.locator('button.send-button').first();
+    const fallbackButton = this.page.locator(selectors.chat.fallbackSendButton).first();
     if (await fallbackButton.isVisible()) {
-      await expect(fallbackButton).toBeEnabled({ timeout: 5_000 });
+      await expect(fallbackButton).toBeEnabled({ timeout: ChatTimeouts.buttonEnabled });
       await fallbackButton.click();
       const usedFallback = await this.waitForStreamingToStart();
       if (usedFallback) {
@@ -66,7 +67,7 @@ export class GeminiChatPage extends BasePage {
   private async waitForStreamingToStart(): Promise<boolean> {
     const stopButton = this.page.getByRole('button', selectors.chat.stopButtonRole);
     try {
-      await stopButton.waitFor({ state: 'visible', timeout: 10_000 });
+      await stopButton.waitFor({ state: 'visible', timeout: ChatTimeouts.streamingStart });
       await this.log('Streaming started (Stop button visible)');
       return true;
     } catch {
@@ -77,7 +78,7 @@ export class GeminiChatPage extends BasePage {
 
   private async waitForStreamingToFinish() {
     const stopButton = this.page.getByRole('button', selectors.chat.stopButtonRole);
-    await stopButton.waitFor({ state: 'hidden', timeout: 40_000 }).catch(() => undefined);
+    await stopButton.waitFor({ state: 'hidden', timeout: ChatTimeouts.streamingFinish }).catch(() => undefined);
     await this.log('Streaming finished (Stop button hidden)');
   }
 
@@ -121,28 +122,28 @@ export class GeminiChatPage extends BasePage {
   async redoLatestResponse() {
     const responseList = this.getResponseList();
     const responseRegion = responseList.last();
-    await expect(responseRegion).toBeVisible({ timeout: 10_000 });
+    await expect(responseRegion).toBeVisible({ timeout: ChatTimeouts.responseVisible });
 
     const redoButton = responseRegion.locator(selectors.chat.redoButton).first();
-    await redoButton.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined);
-    await expect(redoButton).toBeEnabled({ timeout: 5_000 });
+    await redoButton.waitFor({ state: 'visible', timeout: ChatTimeouts.buttonVisible }).catch(() => undefined);
+    await expect(redoButton).toBeEnabled({ timeout: ChatTimeouts.buttonEnabled });
     await redoButton.click();
 
     await this.waitForStreamingToStart();
     await this.waitForStreamingToFinish();
 
-    await expect(responseList.last()).toBeVisible({ timeout: 20_000 });
+    await expect(responseList.last()).toBeVisible({ timeout: ChatTimeouts.responseListVisible });
 
     await this.log('Redid latest response');
   }
 
   async copyLatestResponse(): Promise<string> {
     const responseRegion = this.getResponseList().last();
-    await expect(responseRegion).toBeVisible({ timeout: 5_000 });
+    await expect(responseRegion).toBeVisible({ timeout: ChatTimeouts.responseVisibleShort });
 
     const copyButton = responseRegion.locator(selectors.chat.copyButton).first();
-    await expect(copyButton).toBeVisible({ timeout: 5_000 });
-    await expect(copyButton).toBeEnabled({ timeout: 5_000 });
+    await expect(copyButton).toBeVisible({ timeout: ChatTimeouts.responseVisibleShort });
+    await expect(copyButton).toBeEnabled({ timeout: ChatTimeouts.buttonEnabled });
     await copyButton.click();
 
     const copiedText = await this.page.evaluate(async () => {
@@ -159,19 +160,19 @@ export class GeminiChatPage extends BasePage {
     if (!(await newChatButton.count())) {
       newChatButton = this.page
         .getByRole('button', { name: selectors.chat.newChatFallbackRole })
-        .filter({ hasNot: this.page.locator('[disabled]') })
+        .filter({ hasNot: this.page.locator(selectors.common.disabledAttr) })
         .first();
     }
 
     await expect(newChatButton, 'new chat trigger should exist').toBeVisible({
-      timeout: 10_000
+      timeout: ChatTimeouts.newChatVisible
     });
-    await expect(newChatButton).toBeEnabled({ timeout: 10_000 });
+    await expect(newChatButton).toBeEnabled({ timeout: ChatTimeouts.newChatEnabled });
     await newChatButton.click();
 
     const confirmButton = this.page.locator(selectors.chat.confirmNewChatButton).first();
-    await expect(confirmButton).toBeVisible({ timeout: 10_000 });
-    await expect(confirmButton).toBeEnabled({ timeout: 10_000 });
+    await expect(confirmButton).toBeVisible({ timeout: ChatTimeouts.confirmVisible });
+    await expect(confirmButton).toBeEnabled({ timeout: ChatTimeouts.confirmEnabled });
     await confirmButton.click();
 
     await this.log('Started new chat');
