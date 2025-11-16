@@ -1,6 +1,13 @@
 export const selectors = {
+  common: {
+    body: 'body',
+    html: 'html',
+    disabledAttr: '[disabled]'
+  },
   chat: {
     sendButton: 'button.send-button.submit[aria-label="Send message"]',
+    // More permissive fallback selector for send button when specific attributes/classes are absent
+    fallbackSendButton: 'button.send-button',
     stopButtonRole: { name: /stop response/i },
     responseItem: 'model-response.ng-star-inserted',
     redoButton: 'button[aria-label="Redo"]',
@@ -11,7 +18,8 @@ export const selectors = {
   },
   search: {
     input: '[data-test-id="search-input"]',
-    progressBar: 'mat-progress-bar[aria-label="Loading search results"]'
+    progressBar: 'mat-progress-bar[aria-label="Loading search results"]',
+    emptyStateText: 'No recent threads.'
   },
   settings: {
     panelTrigger: '[data-test-id="settings-and-help-button"]',

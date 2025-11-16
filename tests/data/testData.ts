@@ -92,7 +92,33 @@ export const ChatResponsePatterns = {
  * Timeout configurations for chat tests
  */
 export const ChatTimeouts = {
-  japaneseResponse: 20_000
+  // Response verification
+  japaneseResponse: 20_000,
+  responseVisibleShort: 5_000,
+  responseVisible: 10_000,
+  responseListVisible: 20_000,
+  // Buttons
+  buttonVisible: 5_000,
+  buttonEnabled: 5_000,
+  // Streaming
+  streamingStart: 10_000,
+  streamingFinish: 40_000,
+  // New chat / dialogs
+  newChatVisible: 10_000,
+  newChatEnabled: 10_000,
+  confirmVisible: 10_000,
+  confirmEnabled: 10_000
+} as const;
+
+/**
+ * Generic timeouts shared across non-chat pages
+ */
+export const UiTimeouts = {
+  short: 3_000,
+  medium: 5_000,
+  long: 10_000,
+  veryLong: 20_000,
+  networkIdle: 10_000
 } as const;
 
 /**

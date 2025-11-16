@@ -1,4 +1,5 @@
 import { Page, TestInfo } from '@playwright/test';
+import { UiTimeouts } from '../data/testData';
 import { logMessage } from '../support/logger';
 import { captureScreenshot } from '../support/artifacts';
 
@@ -51,7 +52,7 @@ export abstract class BasePage {
    */
   protected async waitForPageStable() {
     await this.page.waitForLoadState('domcontentloaded');
-    await this.page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {
+    await this.page.waitForLoadState('networkidle', { timeout: UiTimeouts.networkIdle }).catch(() => {
       // Network idle is optional, continue if timeout
     });
   }
